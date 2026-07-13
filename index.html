@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quranic Verbs Arena • إيمان وعبادة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .arabic { font-family: 'Amiri', serif; font-feature-settings: "kern" "liga"; }
+        .section-header { font-family: 'Space Grotesk', system-ui, sans-serif; letter-spacing: -0.025em; }
+        
+        .game-card { transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease; }
+        .game-card:hover { transform: translateY(-6px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+        
+        .nav-active { background-color: #451a03; color: #fcd34d; border-radius: 9999px; }
+        
+        details summary { list-style: none; }
+        details summary::-webkit-details-marker { display: none; }
+        details[open] summary .fa-chevron-down { transform: rotate(180deg); }
+        
+        .quiz-option { transition: all 0.2s ease; }
+        .quiz-option:hover { transform: translateX(4px); }
+        .quiz-option.correct { background-color: #166534; border-color: #4ade80; }
+        .quiz-option.wrong { background-color: #7f1d1d; border-color: #f87171; }
+        
+        .leaderboard-row:hover { background-color: #27251f; }
+        
+        .gold-gradient { background: linear-gradient(135deg, #f59e0b, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .islamic-bg { background-image: url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg fill-rule=%22evenodd%22%3E%3Cpath fill=%22%233f3a30%22 fill-opacity=%22006%22 d=%22M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-10V8h-2v16h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 6v-4H4v4H0v2h4v4h2V8h4V6H6z%22/%3E%3C/g%3E%3C/svg%27'); background-size: 60px 60px; }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200 dark:bg-zinc-950 dark:text-zinc-200">
+    <!-- Navbar -->
+    <nav class="bg-zinc-900 border-b border-amber-900/30 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-11 h-11 bg-gradient-to-br from-amber-400 to-yellow-600 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-mosque text-zinc-900 text-3xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-3xl tracking-tighter">Quranic</span>
+                        <span class="text-amber-400 text-2xl">•</span>
+                        <span class="font-semibold text-xl">Verbs</span>
+                    </div>
+                </div>
+                
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-x-1.5 text-sm">
+                    <button onclick="showSection('learn')" class="nav-btn px-5 py-2.5 rounded-2xl flex items-center gap-x-2 hover:bg-zinc-800 transition-colors" id="nav-learn">
+                        <i class="fa-solid fa-book mr-1.5"></i> <span>Learn</span>
+                    </button>
+                    <button onclick="showSection('quiz')" class="nav-btn px-5 py-2.5 rounded-2xl flex items-center gap-x-2 hover:bg-zinc-800 transition-colors" id="nav-quiz">
+                        <i class="fa-solid fa-gamepad mr-1.5"></i> <span>Quiz Arena</span>
+                    </button>
+                    <button onclick="showSection('leaderboard')" class="nav-btn px-5 py-2.5 rounded-2xl flex items-center gap-x-2 hover:bg-zinc-800 transition-colors" id="nav-leaderboard">
+                        <i class="fa-solid fa-trophy mr-1.5"></i> <span>Leaderboard</span>
+                    </button>
+                    <button onclick="showSection('achievements')" class="nav-btn px-5 py-2.5 rounded-2xl flex items-center gap-x-2 hover:bg-zinc-800 transition-colors" id="nav-achievements">
+                        <i class="fa-solid fa-medal mr-1.5"></i> <span>Achievements</span>
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-x-3">
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center text-xl hover:bg-zinc-800 rounded-2xl transition-colors" id="theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    
+                    <!-- Streak -->
+                    <div onclick="showStreakModal()" class="hidden sm:flex items-center gap-x-2 bg-zinc-900 px-4 py-2 rounded-3xl border border-amber-900/40 cursor-pointer hover:border-amber-600 transition-colors">
+                        <i class="fa-solid fa-fire text-orange-400"></i>
+                        <span id="streak-count" class="font-mono text-xl font-bold text-orange-400">7</span>
+                    </div>
+                    
+                    <!-- Points -->
+                    <div class="px-4 py-2 bg-zinc-900 border border-emerald-900/50 rounded-3xl flex items-center gap-x-2">
+                        <i class="fa-solid fa-coins text-emerald-400"></i>
+                        <span id="total-points" class="font-mono font-bold text-xl">1240</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="max-w-7xl mx-auto px-6 pt-12 pb-8">
+        <div class="text-center">
+            <div class="inline-flex items-center gap-x-2 bg-zinc-900 border border-amber-900/50 px-4 py-1.5 rounded-3xl mb-6">
+                <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                <span class="text-sm font-medium text-emerald-400">Level 12 • Faith Master</span>
+            </div>
+            
+            <h1 class="text-6xl md:text-7xl font-bold tracking-tighter mb-4">
+                Master the<br>
+                <span class="gold-gradient">Verbs of Worship</span><br>
+                &amp; Faith
+            </h1>
+            <p class="text-2xl text-zinc-400 max-w-2xl mx-auto">Beautiful • Interactive • Gamified Arabic learning from the Quran</p>
+            
+            <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="showSection('quiz')" class="px-8 py-4 bg-amber-500 hover:bg-amber-600 active:scale-[0.985] transition-all text-zinc-900 font-semibold rounded-3xl flex items-center justify-center gap-x-3 shadow-lg">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Quiz Arena</span>
+                </button>
+                <button onclick="showSection('learn')" class="px-8 py-4 border border-white/30 hover:bg-white/5 transition-colors rounded-3xl flex items-center justify-center gap-x-3">
+                    <span>Explore the Verbs</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEARN SECTION -->
+    <div id="section-learn" class="max-w-7xl mx-auto px-6 pb-16">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <span class="text-amber-400 font-semibold tracking-widest text-sm">CHAPTER 01 • CORE VERBS</span>
+                <h2 class="section-header text-5xl font-semibold tracking-tight">Learn the Verbs</h2>
+            </div>
+        </div>
+
+        <!-- Main 2 Verbs -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+            
+            <!-- Worship Card -->
+            <div class="game-card bg-zinc-900 border border-amber-900/40 rounded-3xl p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <span class="px-3 py-1 text-xs tracking-widest font-medium bg-amber-900/70 text-amber-300 rounded-full">FORM I • REGULAR</span>
+                        <h3 class="text-6xl arabic mt-3 text-amber-400">عَبَدَ</h3>
+                        <p class="text-2xl text-zinc-400">ʿabada — <span class="font-medium">to worship</span></p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-amber-400">MASDAR</div>
+                        <div class="arabic text-4xl">عِبَادَة</div>
+                    </div>
+                </div>
+
+                <details class="bg-zinc-950 border border-amber-900/30 rounded-2xl mb-4">
+                    <summary class="px-6 py-4 flex justify-between items-center cursor-pointer font-medium">
+                        <span>Full Conjugation Tables</span>
+                        <i class="fa-solid fa-chevron-down transition-transform"></i>
+                    </summary>
+                    <div class="px-6 pb-6">
+                        <div class="text-xs uppercase tracking-widest text-amber-300 mb-2">Present (المضارع)</div>
+                        <table class="w-full text-sm mb-4">
+                            <tr class="border-b border-zinc-800"><td>أنا</td><td class="arabic font-medium">أَعْبُدُ</td><td class="text-right text-amber-300">ʾaʿbudu</td></tr>
+                            <tr class="border-b border-zinc-800"><td>أنتَ</td><td class="arabic font-medium">تَعْبُدُ</td><td class="text-right text-amber-300">taʿbudu</td></tr>
+                            <tr><td>هم</td><td class="arabic font-medium">يَعْبُدُونَ</td><td class="text-right text-amber-300">yaʿbudūna</td></tr>
+                        </table>
+                        
+                        <div class="text-xs uppercase tracking-widest text-amber-300 mb-2">Past (الماضي)</div>
+                        <table class="w-full text-sm">
+                            <tr class="border-b border-zinc-800"><td>أنا</td><td class="arabic font-medium">عَبَدْتُ</td><td class="text-right">ʿabadtu</td></tr>
+                            <tr><td>هم</td><td class="arabic font-medium">عَبَدُوا</td><td class="text-right">ʿabadū</td></tr>
+                        </table>
+                    </div>
+                </details>
+                
+                <div class="flex gap-3 text-sm">
+                    <div class="flex-1 px-4 py-2 bg-zinc-800 rounded-2xl text-center">Active: <span class="arabic">عَابِد</span></div>
+                    <div class="flex-1 px-4 py-2 bg-zinc-800 rounded-2xl text-center">Passive: <span class="arabic">مَعْبُود</span></div>
+                </div>
+            </div>
+
+            <!-- Believe Card -->
+            <div class="game-card bg-zinc-900 border border-emerald-900/40 rounded-3xl p-8">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <span class="px-3 py-1 text-xs tracking-widest font-medium bg-emerald-900/70 text-emerald-300 rounded-full">FORM IV • SOUND</span>
+                        <h3 class="text-6xl arabic mt-3 text-emerald-400">آمَنَ</h3>
+                        <p class="text-2xl text-zinc-400">ʾāmana — <span class="font-medium">to believe / have faith</span></p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-emerald-400">MASDAR</div>
+                        <div class="arabic text-4xl">إِيمَان</div>
+                    </div>
+                </div>
+
+                <details class="bg-zinc-950 border border-emerald-900/30 rounded-2xl mb-4">
+                    <summary class="px-6 py-4 flex justify-between items-center cursor-pointer font-medium">
+                        <span>Full Conjugation Tables</span>
+                        <i class="fa-solid fa-chevron-down transition-transform"></i>
+                    </summary>
+                    <div class="px-6 pb-6">
+                        <div class="text-xs uppercase tracking-widest text-emerald-300 mb-2">Present (المضارع)</div>
+                        <table class="w-full text-sm mb-4">
+                            <tr class="border-b border-zinc-800"><td>أنا</td><td class="arabic font-medium">أُؤْمِنُ</td><td class="text-right text-emerald-300">ʾūminu</td></tr>
+                            <tr class="border-b border-zinc-800"><td>أنتَ</td><td class="arabic font-medium">تُؤْمِنُ</td><td class="text-right text-emerald-300">tuʾminu</td></tr>
+                            <tr><td>هم</td><td class="arabic font-medium">يُؤْمِنُونَ</td><td class="text-right text-emerald-300">yuʾminūna</td></tr>
+                        </table>
+                        
+                        <div class="text-xs uppercase tracking-widest text-emerald-300 mb-2">Past (الماضي)</div>
+                        <table class="w-full text-sm">
+                            <tr class="border-b border-zinc-800"><td>أنا</td><td class="arabic font-medium">آمَنْتُ</td><td class="text-right">ʾāmantu</td></tr>
+                            <tr><td>هم</td><td class="arabic font-medium">آمَنُوا</td><td class="text-right">ʾāmanū</td></tr>
+                        </table>
+                    </div>
+                </details>
+                
+                <div class="flex gap-3 text-sm">
+                    <div class="flex-1 px-4 py-2 bg-zinc-800 rounded-2xl text-center">Active: <span class="arabic">مُؤْمِن</span></div>
+                    <div class="flex-1 px-4 py-2 bg-zinc-800 rounded-2xl text-center">Verbal Noun: <span class="arabic">إِيمَان</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional 3 Verbs -->
+        <div class="mb-6">
+            <span class="text-emerald-400 font-semibold tracking-widest text-sm">ADDITIONAL QURANIC VERBS</span>
+            <h3 class="text-3xl font-semibold mb-6">More Verbs of Worship &amp; Faith</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Pray -->
+            <div class="game-card bg-zinc-900 border border-sky-900/40 rounded-3xl p-7">
+                <div>
+                    <span class="px-3 py-1 text-xs tracking-widest font-medium bg-sky-900/70 text-sky-300 rounded-full">FORM II</span>
+                    <h3 class="text-5xl arabic mt-4 text-sky-400">صَلَّى</h3>
+                    <p class="text-xl text-zinc-400">ṣallā — <span class="font-medium">to pray</span></p>
+                </div>
+                <details class="mt-5 bg-zinc-950 border border-sky-900/30 rounded-2xl">
+                    <summary class="px-5 py-3 flex justify-between items-center cursor-pointer text-sm font-medium">
+                        <span>Conjugations</span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+                    </summary>
+                    <div class="px-5 pb-4 text-sm">
+                        <div>Present: <span class="arabic">يُصَلِّي</span> (yuṣallī)</div>
+                        <div>Past: <span class="arabic">صَلَّى</span> (ṣallā)</div>
+                        <div class="mt-1">Active Participle: <span class="arabic">مُصَلٍّ</span></div>
+                    </div>
+                </details>
+            </div>
+            
+            <!-- Fast -->
+            <div class="game-card bg-zinc-900 border border-orange-900/40 rounded-3xl p-7">
+                <div>
+                    <span class="px-3 py-1 text-xs tracking-widest font-medium bg-orange-900/70 text-orange-300 rounded-full">FORM I</span>
+                    <h3 class="text-5xl arabic mt-4 text-orange-400">صَامَ</h3>
+                    <p class="text-xl text-zinc-400">ṣāma — <span class="font-medium">to fast</span></p>
+                </div>
+                <details class="mt-5 bg-zinc-950 border border-orange-900/30 rounded-2xl">
+                    <summary class="px-5 py-3 flex justify-between items-center cursor-pointer text-sm font-medium">
+                        <span>Conjugations</span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+                    </summary>
+                    <div class="px-5 pb-4 text-sm">
+                        <div>Present: <span class="arabic">يَصُومُ</span> (yaṣūmu)</div>
+                        <div>Past: <span class="arabic">صَامَ</span> (ṣāma)</div>
+                        <div class="mt-1">Active Participle: <span class="arabic">صَائِم</span></div>
+                    </div>
+                </details>
+            </div>
+            
+            <!-- Repent -->
+            <div class="game-card bg-zinc-900 border border-violet-900/40 rounded-3xl p-7">
+                <div>
+                    <span class="px-3 py-1 text-xs tracking-widest font-medium bg-violet-900/70 text-violet-300 rounded-full">FORM I</span>
+                    <h3 class="text-5xl arabic mt-4 text-violet-400">تَابَ</h3>
+                    <p class="text-xl text-zinc-400">tāba — <span class="font-medium">to repent</span></p>
+                </div>
+                <details class="mt-5 bg-zinc-950 border border-violet-900/30 rounded-2xl">
+                    <summary class="px-5 py-3 flex justify-between items-center cursor-pointer text-sm font-medium">
+                        <span>Conjugations</span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+                    </summary>
+                    <div class="px-5 pb-4 text-sm">
+                        <div>Present: <span class="arabic">يَتُوبُ</span> (yatūbu)</div>
+                        <div>Past: <span class="arabic">تَابَ</span> (tāba)</div>
+                        <div class="mt-1">Active Participle: <span class="arabic">تَائِب</span></div>
+                    </div>
+                </details>
+            </div>
+        </div>
+        
+        <!-- Quranic Examples -->
+        <div class="mt-14">
+            <span class="text-amber-400 font-semibold tracking-widest text-sm">QURANIC EXAMPLES</span>
+            <h3 class="text-3xl font-semibold mb-6">Beautiful Examples from the Quran</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-zinc-900 border border-amber-900/40 rounded-3xl p-6">
+                    <div class="text-amber-400 text-xs mb-2">WORSHIP</div>
+                    <div class="arabic text-2xl leading-tight mb-3">وَاعْبُدُوا اللَّهَ وَلَا تُشْرِكُوا بِهِ شَيْئًا</div>
+                    <div class="text-sm text-zinc-400">"And worship Allah and associate nothing with Him."</div>
+                    <div class="text-xs text-amber-300 mt-2">— Surah An-Nisa 4:36</div>
+                </div>
+                
+                <div class="bg-zinc-900 border border-emerald-900/40 rounded-3xl p-6">
+                    <div class="text-emerald-400 text-xs mb-2">BELIEVE</div>
+                    <div class="arabic text-2xl leading-tight mb-3">يَا أَيُّهَا الَّذِينَ آمَنُوا آمِنُوا بِاللَّهِ</div>
+                    <div class="text-sm text-zinc-400">"O you who have believed, believe in Allah..."</div>
+                    <div class="text-xs text-emerald-300 mt-2">— Surah An-Nisa 4:136</div>
+                </div>
+                
+                <div class="bg-zinc-900 border border-sky-900/40 rounded-3xl p-6">
+                    <div class="text-sky-400 text-xs mb-2">PRAY</div>
+                    <div class="arabic text-2xl leading-tight mb-3">أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ</div>
+                    <div class="text-sm text-zinc-400">"Establish prayer at the decline of the sun..."</div>
+                    <div class="text-xs text-sky-300 mt-2">— Surah Al-Isra 17:78</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ ARENA -->
+    <div id="section-quiz" class="max-w-5xl mx-auto px-6 pb-16 hidden">
+        <div class="text-center mb-10">
+            <div class="inline-block px-4 py-1 bg-emerald-900/60 text-emerald-300 text-xs tracking-[3px] rounded-3xl mb-3">GAME MODE</div>
+            <h2 class="section-header text-6xl font-bold tracking-tighter">Quiz Arena</h2>
+            <p class="mt-3 text-xl text-zinc-400">Test your mastery. Climb the leaderboard.</p>
+        </div>
+
+        <div id="quiz-selection" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
+            <div onclick="startQuiz('worship')" class="game-card cursor-pointer bg-zinc-900 hover:bg-zinc-800 border border-amber-900/40 p-7 rounded-3xl">
+                <div class="flex justify-between">
+                    <i class="fa-solid fa-pray text-4xl text-amber-400"></i>
+                    <div class="text-right">
+                        <div class="text-xs text-amber-400">10 QUESTIONS</div>
+                        <div class="text-3xl font-bold">Worship</div>
+                    </div>
+                </div>
+                <div class="mt-8 text-xs text-amber-300">Focus: عَبَدَ • Present + Past</div>
+            </div>
+            
+            <div onclick="startQuiz('believe')" class="game-card cursor-pointer bg-zinc-900 hover:bg-zinc-800 border border-emerald-900/40 p-7 rounded-3xl">
+                <div class="flex justify-between">
+                    <i class="fa-solid fa-heart text-4xl text-emerald-400"></i>
+                    <div class="text-right">
+                        <div class="text-xs text-emerald-400">10 QUESTIONS</div>
+                        <div class="text-3xl font-bold">Belief</div>
+                    </div>
+                </div>
+                <div class="mt-8 text-xs text-emerald-300">Focus: آمَنَ • Faith forms</div>
+            </div>
+            
+            <div onclick="startQuiz('mixed')" class="game-card cursor-pointer bg-zinc-900 hover:bg-zinc-800 border border-violet-900/40 p-7 rounded-3xl">
+                <div class="flex justify-between">
+                    <i class="fa-solid fa-random text-4xl text-violet-400"></i>
+                    <div class="text-right">
+                        <div class="text-xs text-violet-400">12 QUESTIONS</div>
+                        <div class="text-3xl font-bold">Mixed Challenge</div>
+                    </div>
+                </div>
+                <div class="mt-8 text-xs text-violet-300">All verbs • Harder questions</div>
+            </div>
+        </div>
+
+        <!-- Active Quiz -->
+        <div id="quiz-active" class="hidden max-w-[620px] mx-auto">
+            <div class="flex justify-between items-center mb-3 px-1">
+                <div>
+                    <span id="quiz-mode-label" class="font-semibold"></span>
+                    <span id="quiz-progress-text" class="text-xs text-zinc-400 ml-3"></span>
+                </div>
+                <div class="flex items-center gap-x-3 text-sm">
+                    <div class="font-mono px-3 py-1 bg-zinc-900 border border-zinc-700 rounded-xl" id="quiz-timer">00:00</div>
+                    <div class="text-emerald-400"><span id="quiz-score">0</span> pts</div>
+                </div>
+            </div>
+            
+            <div class="h-1.5 bg-zinc-800 rounded-full mb-7">
+                <div id="quiz-progress-bar" class="h-1.5 bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all" style="width: 10%"></div>
+            </div>
+
+            <div class="bg-zinc-900 border border-zinc-700 rounded-3xl p-9">
+                <div id="quiz-question" class="text-3xl leading-tight font-medium mb-9 min-h-[90px]"></div>
+                <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+                <div id="quiz-feedback" class="hidden mt-6 text-sm px-5 py-4 bg-zinc-800 rounded-2xl"></div>
+            </div>
+            
+            <div class="flex justify-between mt-6 px-1">
+                <button onclick="skipQuestion()" class="text-zinc-400 hover:text-zinc-300 px-5 py-2 text-sm flex items-center gap-x-2">
+                    <i class="fa-solid fa-forward"></i> <span>Skip (−5 pts)</span>
+                </button>
+                <button onclick="endQuiz()" class="text-xs px-5 py-2.5 rounded-2xl bg-red-900/60 hover:bg-red-900 text-red-300">End Quiz Early</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="section-leaderboard" class="max-w-4xl mx-auto px-6 pb-20 hidden">
+        <div class="text-center mb-10">
+            <h2 class="section-header text-6xl font-bold tracking-tighter">Global Leaderboard</h2>
+            <p class="mt-2 text-xl text-zinc-400">Top believers &amp; worshippers</p>
+        </div>
+        
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl overflow-hidden">
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-zinc-950 text-xs text-amber-300">
+                        <th class="py-4 px-6 text-left w-16">RANK</th>
+                        <th class="py-4 px-6 text-left">LEARNER</th>
+                        <th class="py-4 px-6 text-center">SCORE</th>
+                        <th class="py-4 px-6 text-center">DATE</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body" class="text-sm divide-y divide-zinc-800"></tbody>
+            </table>
+        </div>
+        
+        <div class="mt-6 flex justify-center gap-x-3">
+            <button onclick="clearLeaderboard()" class="px-6 py-2.5 text-xs text-red-300 hover:bg-red-900/30 rounded-2xl flex items-center gap-x-2 border border-red-900/30">
+                <i class="fa-solid fa-trash"></i> <span>Clear My Scores</span>
+            </button>
+            <button onclick="showSection('quiz')" class="px-8 py-2.5 text-sm bg-emerald-600 hover:bg-emerald-700 transition-colors rounded-2xl flex items-center gap-x-3">
+                <span>Play Again</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div id="section-achievements" class="max-w-6xl mx-auto px-6 pb-16 hidden">
+        <div class="text-center mb-10">
+            <h2 class="section-header text-6xl font-bold tracking-tighter">Achievements</h2>
+            <p class="text-xl text-zinc-400">Unlock badges by completing challenges</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4" id="achievements-grid"></div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" onclick="if (event.target.id === 'result-modal') hideResultModal()" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[100]">
+        <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 border border-amber-900/50 rounded-3xl max-w-md w-full mx-4 p-9">
+            <div class="text-center">
+                <div id="result-stars" class="flex justify-center gap-x-1 mb-5 text-4xl"></div>
+                <div id="result-score-text" class="text-7xl font-bold font-mono text-emerald-400 mb-1"></div>
+                <div class="text-amber-400 text-xl tracking-widest mb-6">YOUR SCORE</div>
+                
+                <div class="text-3xl font-medium mb-8" id="result-percentage"></div>
+                
+                <div class="grid grid-cols-3 gap-4 mb-9 text-sm">
+                    <div class="bg-zinc-950 rounded-2xl py-4">
+                        <div class="text-emerald-400 font-mono text-2xl" id="result-correct"></div>
+                        <div class="text-xs">CORRECT</div>
+                    </div>
+                    <div class="bg-zinc-950 rounded-2xl py-4">
+                        <div class="text-red-400 font-mono text-2xl" id="result-wrong"></div>
+                        <div class="text-xs">WRONG</div>
+                    </div>
+                    <div class="bg-zinc-950 rounded-2xl py-4">
+                        <div class="text-amber-400 font-mono text-2xl" id="result-points"></div>
+                        <div class="text-xs">POINTS</div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button onclick="hideResultModal(); showSection('quiz')" class="flex-1 py-4 rounded-2xl border border-white/20 hover:bg-white/5 transition-colors">Try Again</button>
+                    <button onclick="saveToLeaderboard()" class="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl transition-all">Save to Leaderboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-zinc-800 py-8 text-center text-xs text-zinc-500">
+        Made with ❤️ for Quran learners • Practice daily to keep your streak
+    </footer>
+
+    <script>
+        // Tailwind dark mode config
+        function initTailwind() {
+            document.documentElement.classList.add('dark');
+            
+            // Load saved theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                updateThemeIcon();
+            }
+        }
+        
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+        }
+        
+        function updateThemeIcon() {
+            const icon = document.querySelector('#theme-toggle i');
+            const isDark = document.documentElement.classList.contains('dark');
+            icon.className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        }
+        
+        function showSection(section) {
+            document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('section-' + section);
+            if (target) target.classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('nav-active'));
+            
+            const navMap = { 'learn': 'nav-learn', 'quiz': 'nav-quiz', 'leaderboard': 'nav-leaderboard', 'achievements': 'nav-achievements' };
+            if (navMap[section]) document.getElementById(navMap[section]).classList.add('nav-active');
+            
+            if (section === 'leaderboard') renderLeaderboard();
+            if (section === 'achievements') renderAchievements();
+        }
+        
+        // ==================== QUIZ SYSTEM ====================
+        let currentQuiz = { questions: [], currentIndex: 0, score: 0, correct: 0, wrong: 0, mode: '', timerInterval: null, startTime: null };
+        
+        const quizData = {
+            worship: [
+                { q: "What is 'I worship' in the present tense?", opts: ["أَعْبُدُ", "يَعْبُدُ", "نَعْبُدُ", "تَعْبُدُ"], correct: 0, exp: "أَعْبُدُ (ʾaʿbudu) — I worship" },
+                { q: "How do you say 'he worshipped' in the past?", opts: ["عَبَدْتُ", "عَبَدَ", "عَبَدُوا", "عَبَدْنَا"], correct: 1, exp: "عَبَدَ (ʿabada) — he worshipped" },
+                { q: "Choose the correct form: 'You (feminine) worship'", opts: ["تَعْبُدُ", "تَعْبُدِينَ", "يَعْبُدُ", "أَعْبُدُ"], correct: 1, exp: "تَعْبُدِينَ (taʿbudīna)" },
+                { q: "What is the plural 'they (masculine) worship'?", opts: ["يَعْبُدُونَ", "تَعْبُدُونَ", "يَعْبُدُ", "نَعْبُدُ"], correct: 0, exp: "يَعْبُدُونَ (yaʿbudūna)" },
+                { q: "The past tense of 'we worshipped' is...", opts: ["عَبَدْنَا", "عَبَدْتُمْ", "عَبَدَ", "عَبَدُوا"], correct: 0, exp: "عَبَدْنَا (ʿabadnā)" },
+                { q: "Imperative (command) form for 'Worship!' (masculine)", opts: ["اِعْبُدْ", "اِعْبُدِي", "اِعْبُدُوا", "يَعْبُدُ"], correct: 0, exp: "اِعْبُدْ (uʿbud)" },
+                { q: "What does 'تَعْبُدُ' mean?", opts: ["I worship", "She worships", "You (m) worship", "We worship"], correct: 2, exp: "تَعْبُدُ = you (masculine) worship" },
+                { q: "Past tense: 'They (feminine) worshipped'", opts: ["عَبَدْنَ", "عَبَدْتُنَّ", "عَبَدْتُ", "عَبَدَتْ"], correct: 0, exp: "عَبَدْنَ (ʿabadna)" },
+                { q: "Present tense for 'we worship'", opts: ["نَعْبُدُ", "يَعْبُدُونَ", "تَعْبُدُ", "أَعْبُدُ"], correct: 0, exp: "نَعْبُدُ (naʿbudu)" },
+                { q: "Which is the correct active participle for worshipper?", opts: ["عَابِد", "مَعْبُود", "عِبَادَة", "يَعْبُدُ"], correct: 0, exp: "عَابِد (ʿābid) — worshipper" }
+            ],
+            believe: [
+                { q: "What is 'I believe' in the present tense?", opts: ["أُؤْمِنُ", "يُؤْمِنُ", "تُؤْمِنُ", "نُؤْمِنُ"], correct: 0, exp: "أُؤْمِنُ (ʾūminu) — I believe" },
+                { q: "Past tense of 'he believed'", opts: ["آمَنْتُ", "آمَنَ", "آمَنُوا", "آمَنَّا"], correct: 1, exp: "آمَنَ (ʾāmana) — he believed" },
+                { q: "You (feminine) believe in present tense", opts: ["تُؤْمِنُ", "تُؤْمِنِينَ", "يُؤْمِنُ", "أُؤْمِنُ"], correct: 1, exp: "تُؤْمِنِينَ (tuʾminīna)" },
+                { q: "Plural 'they (m) believe'", opts: ["يُؤْمِنُونَ", "تُؤْمِنُونَ", "يُؤْمِنُ", "نُؤْمِنُ"], correct: 0, exp: "يُؤْمِنُونَ (yuʾminūna)" },
+                { q: "Imperative: 'Believe!' (masculine)", opts: ["آمِنْ", "آمِنِي", "آمِنُوا", "يُؤْمِنُ"], correct: 0, exp: "آمِنْ (ʾāmin)" },
+                { q: "Past tense 'we believed'", opts: ["آمَنَّا", "آمَنْتُمْ", "آمَنَ", "آمَنْتُ"], correct: 0, exp: "آمَنَّا (ʾāmannā)" },
+                { q: "What does 'يُؤْمِنُ' mean?", opts: ["I believe", "He believes", "You believe", "We believe"], correct: 1, exp: "يُؤْمِنُ = he believes" },
+                { q: "Present tense for 'she believes'", opts: ["تُؤْمِنُ", "يُؤْمِنُ", "تُؤْمِنِينَ", "أُؤْمِنُ"], correct: 0, exp: "تُؤْمِنُ (tuʾminu)" },
+                { q: "Active participle meaning 'believer'", opts: ["مُؤْمِن", "مُؤْمَن", "إِيمَان", "آمِن"], correct: 0, exp: "مُؤْمِن (muʾmin) — believer" },
+                { q: "Past tense for 'they (m) believed'", opts: ["آمَنُوا", "آمَنْتُمْ", "آمَنَ", "آمَنَّا"], correct: 0, exp: "آمَنُوا (ʾāmanū)" }
+            ],
+            mixed: [
+                { q: "What is 'I worship'?", opts: ["أَعْبُدُ", "أُؤْمِنُ", "يَعْبُدُ", "تُؤْمِنُ"], correct: 0, exp: "أَعْبُدُ — from عَبَدَ" },
+                { q: "Past tense: 'he believed'", opts: ["عَبَدَ", "آمَنَ", "عَبَدْتُ", "آمَنْتُ"], correct: 1, exp: "آمَنَ — from آمَنَ" },
+                { q: "You (f) believe present tense", opts: ["تَعْبُدِينَ", "تُؤْمِنِينَ", "يَعْبُدِينَ", "تُؤْمِنُ"], correct: 1, exp: "تُؤْمِنِينَ" },
+                { q: "Plural they worship (present)", opts: ["يَعْبُدُونَ", "يُؤْمِنُونَ", "تَعْبُدُونَ", "نَعْبُدُ"], correct: 0, exp: "يَعْبُدُونَ" },
+                { q: "Imperative 'Believe!' (m)", opts: ["اِعْبُدْ", "آمِنْ", "اِعْبُدِي", "آمِنِي"], correct: 1, exp: "آمِنْ" },
+                { q: "We worshipped (past)", opts: ["عَبَدْنَا", "آمَنَّا", "عَبَدْتُمْ", "آمَنْتُ"], correct: 0, exp: "عَبَدْnā" },
+                { q: "He believes (present)", opts: ["يَعْبُدُ", "يُؤْمِنُ", "تَعْبُدُ", "أُؤْمِنُ"], correct: 1, exp: "يُؤْمِنُ" },
+                { q: "She worships (present)", opts: ["تَعْبُدُ", "تُؤْمِنُ", "يَعْبُدُ", "أَعْبُدُ"], correct: 0, exp: "تَعْبُدُ" },
+                { q: "Active participle — believer", opts: ["عَابِد", "مُؤْمِن", "مَعْبُود", "إِيمَان"], correct: 1, exp: "مُؤْمِن" },
+                { q: "They (m) believed (past)", opts: ["عَبَدُوا", "آمَنُوا", "عَبَدْنَ", "آمَنْتُمْ"], correct: 1, exp: "آمَنُوا" },
+                { q: "I believed (past)", opts: ["عَبَدْتُ", "آمَنْتُ", "عَبَدَ", "آمَنَ"], correct: 1, exp: "آمَنْتُ" },
+                { q: "Worship (verbal noun)", opts: ["إِيمَان", "عِبَادَة", "صَلَاة", "صِيَام"], correct: 1, exp: "عِبَادَة" }
+            ]
+        };
+        
+        function startQuiz(mode) {
+            currentQuiz = { questions: [...quizData[mode]], currentIndex: 0, score: 0, correct: 0, wrong: 0, mode: mode, timerInterval: null, startTime: Date.now() };
+            currentQuiz.questions.sort(() => Math.random() - 0.5);
+            
+            document.getElementById('quiz-selection').classList.add('hidden');
+            document.getElementById('quiz-active').classList.remove('hidden');
+            
+            const modeLabel = { 'worship': 'Worship Quiz — عَبَدَ', 'believe': 'Belief Quiz — آمَنَ', 'mixed': 'Mixed Challenge' };
+            document.getElementById('quiz-mode-label').innerHTML = `<span class="font-bold">${modeLabel[mode]}</span>`;
+            
+            startQuizTimer();
+            loadQuestion();
+        }
+        
+        function startQuizTimer() {
+            const timerEl = document.getElementById('quiz-timer');
+            if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
+            currentQuiz.timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - currentQuiz.startTime) / 1000);
+                const min = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const sec = (elapsed % 60).toString().padStart(2, '0');
+                timerEl.textContent = `${min}:${sec}`;
+            }, 1000);
+        }
+        
+        function loadQuestion() {
+            const q = currentQuiz.questions[currentQuiz.currentIndex];
+            const total = currentQuiz.questions.length;
+            
+            document.getElementById('quiz-question').innerHTML = q.q;
+            document.getElementById('quiz-progress-text').innerHTML = `${currentQuiz.currentIndex + 1} / ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuiz.currentIndex) / total) * 100}%`;
+            document.getElementById('quiz-score').innerHTML = currentQuiz.score;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            
+            q.opts.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = `quiz-option w-full text-left px-6 py-5 border border-zinc-600 hover:border-amber-500/60 rounded-2xl flex justify-between items-center text-lg`;
+                btn.innerHTML = `<span>${option}</span> <span class="text-xs font-mono text-zinc-500">Option ${String.fromCharCode(65 + index)}</span>`;
+                btn.onclick = () => selectAnswer(index, btn, q);
+                optionsContainer.appendChild(btn);
+            });
+        }
+        
+        function selectAnswer(selectedIndex, btnElement, question) {
+            const optionsContainer = document.getElementById('quiz-options');
+            const feedback = document.getElementById('quiz-feedback');
+            const allOptions = optionsContainer.children;
+            
+            for (let opt of allOptions) opt.onclick = null;
+            
+            const isCorrect = selectedIndex === question.correct;
+            
+            if (isCorrect) {
+                btnElement.classList.add('correct', 'border-emerald-500');
+                currentQuiz.score += 15;
+                currentQuiz.correct++;
+                feedback.innerHTML = `<div class="flex items-start gap-3"><i class="fa-solid fa-check-circle text-emerald-400 mt-1"></i> <div><span class="font-semibold text-emerald-400">Correct!</span><br><span class="text-sm">${question.exp}</span></div></div>`;
+            } else {
+                btnElement.classList.add('wrong', 'border-red-500');
+                currentQuiz.wrong++;
+                currentQuiz.score = Math.max(0, currentQuiz.score - 4);
+                
+                for (let opt of allOptions) {
+                    if (opt.textContent.includes(question.opts[question.correct])) {
+                        opt.classList.add('correct', 'border-emerald-500');
+                    }
+                }
+                feedback.innerHTML = `<div class="flex items-start gap-3"><i class="fa-solid fa-times-circle text-red-400 mt-1"></i> <div><span class="font-semibold text-red-400">Not quite.</span><br><span class="text-sm">${question.exp}</span></div></div>`;
+            }
+            
+            document.getElementById('quiz-score').innerHTML = currentQuiz.score;
+            feedback.classList.remove('hidden');
+            
+            setTimeout(() => {
+                currentQuiz.currentIndex++;
+                if (currentQuiz.currentIndex < currentQuiz.questions.length) {
+                    loadQuestion();
+                } else {
+                    endQuiz(true);
+                }
+            }, 1700);
+        }
+        
+        function skipQuestion() {
+            currentQuiz.wrong++;
+            currentQuiz.score = Math.max(0, currentQuiz.score - 5);
+            document.getElementById('quiz-score').innerHTML = currentQuiz.score;
+            
+            currentQuiz.currentIndex++;
+            if (currentQuiz.currentIndex < currentQuiz.questions.length) {
+                loadQuestion();
+            } else {
+                endQuiz(true);
+            }
+        }
+        
+        function endQuiz(auto = false) {
+            clearInterval(currentQuiz.timerInterval);
+            
+            const totalQuestions = currentQuiz.questions.length;
+            const percentage = Math.round((currentQuiz.correct / totalQuestions) * 100);
+            const timeTaken = Math.floor((Date.now() - currentQuiz.startTime) / 1000);
+            
+            let totalPoints = parseInt(localStorage.getItem('totalPoints') || '0');
+            totalPoints += currentQuiz.score;
+            localStorage.setItem('totalPoints', totalPoints);
+            document.getElementById('total-points').innerHTML = totalPoints;
+            
+            updateStreak();
+            
+            showResultModal(currentQuiz.score, currentQuiz.correct, currentQuiz.wrong, percentage, timeTaken);
+            
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-selection').classList.remove('hidden');
+            
+            checkAndUnlockAchievements(currentQuiz.score, percentage, totalQuestions);
+        }
+        
+        function showResultModal(score, correct, wrong, percentage, timeTaken) {
+            const modal = document.getElementById('result-modal');
+            modal.style.display = 'flex';
+            
+            document.getElementById('result-score-text').innerHTML = score;
+            document.getElementById('result-percentage').innerHTML = `${percentage}% accuracy`;
+            document.getElementById('result-correct').innerHTML = correct;
+            document.getElementById('result-wrong').innerHTML = wrong;
+            document.getElementById('result-points').innerHTML = `+${score}`;
+            
+            const starsContainer = document.getElementById('result-stars');
+            starsContainer.innerHTML = '';
+            let stars = 1;
+            if (percentage >= 90) stars = 3;
+            else if (percentage >= 70) stars = 2;
+            
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('i');
+                star.className = `fa-solid fa-star ${i < stars ? 'text-yellow-400' : 'text-zinc-700'}`;
+                starsContainer.appendChild(star);
+            }
+            
+            if (percentage >= 80) launchConfetti();
+        }
+        
+        function hideResultModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+        
+        function saveToLeaderboard() {
+            const modal = document.getElementById('result-modal');
+            const score = parseInt(document.getElementById('result-score-text').innerHTML);
+            
+            let name = prompt("Enter your name for the leaderboard:", "Faithful Learner");
+            if (!name) name = "Anonymous Believer";
+            
+            let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+            leaderboard.push({ name: name, score: score, date: new Date().toISOString().split('T')[0], mode: currentQuiz.mode || 'mixed' });
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 15);
+            localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+            
+            hideResultModal();
+            showSection('leaderboard');
+            
+            setTimeout(() => {
+                const toast = document.createElement('div');
+                toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-900 text-emerald-200 px-6 py-3 rounded-3xl flex items-center gap-x-3 shadow-xl`;
+                toast.innerHTML = `<i class="fa-solid fa-trophy"></i> <span>Score saved! Great job.</span>`;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2800);
+            }, 600);
+        }
+        
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+            
+            let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+            
+            if (leaderboard.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="4" class="py-12 text-center text-zinc-400">No scores yet. Complete a quiz to appear here!</td>`;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            leaderboard.forEach((entry, index) => {
+                const row = document.createElement('tr');
+                row.className = `leaderboard-row ${index < 3 ? 'bg-amber-900/10' : ''}`;
+                const rankIcon = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : (index + 1);
+                
+                row.innerHTML = `
+                    <td class="py-4 px-6 font-mono text-xl font-bold text-center">${rankIcon}</td>
+                    <td class="py-4 px-6">
+                        <div class="font-medium">${entry.name}</div>
+                        <div class="text-xs text-zinc-500">${entry.mode || 'mixed'}</div>
+                    </td>
+                    <td class="py-4 px-6 text-center"><span class="font-mono font-bold text-xl">${entry.score}</span></td>
+                    <td class="py-4 px-6 text-center text-xs text-zinc-400">${entry.date}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function clearLeaderboard() {
+            if (confirm("Clear all leaderboard entries?")) {
+                localStorage.removeItem('leaderboard');
+                renderLeaderboard();
+            }
+        }
+        
+        // Streak & Points
+        function updateStreak() {
+            const today = new Date().toISOString().split('T')[0];
+            let lastDate = localStorage.getItem('lastQuizDate');
+            let streak = parseInt(localStorage.getItem('streak') || '0');
+            
+            if (lastDate !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yestStr = yesterday.toISOString().split('T')[0];
+                
+                streak = (lastDate === yestStr) ? streak + 1 : 1;
+                localStorage.setItem('streak', streak);
+                localStorage.setItem('lastQuizDate', today);
+            }
+            document.getElementById('streak-count').innerHTML = streak;
+        }
+        
+        function showStreakModal() {
+            const streak = parseInt(localStorage.getItem('streak') || '0');
+            const modalHTML = `
+                <div class="fixed inset-0 bg-black/90 flex items-center justify-center z-[110]" onclick="this.remove()">
+                    <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 border border-orange-900/60 rounded-3xl max-w-xs w-full mx-4 p-8 text-center">
+                        <i class="fa-solid fa-fire text-7xl text-orange-400 mb-5"></i>
+                        <div class="text-6xl font-bold font-mono text-orange-300">${streak}</div>
+                        <div class="text-xl mt-1 mb-6">Day Streak</div>
+                        <div class="text-sm text-zinc-400">Practice daily to keep your flame alive!</div>
+                        <button onclick="event.target.closest('.fixed').remove()" class="mt-7 w-full py-3.5 bg-orange-900 hover:bg-orange-800 transition-colors rounded-2xl text-sm">Keep Going</button>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        // Achievements
+        const achievementsList = [
+            { id: 'first_quiz', title: 'First Steps', desc: 'Complete your first quiz', icon: 'fa-rocket', points: 50 },
+            { id: 'perfect_90', title: 'Perfect Faith', desc: 'Score 90%+ on any quiz', icon: 'fa-star', points: 100 },
+            { id: 'worship_master', title: 'Worship Master', desc: 'Complete 3 Worship quizzes', icon: 'fa-pray', points: 80 },
+            { id: 'believe_master', title: 'Believer', desc: 'Complete 3 Belief quizzes', icon: 'fa-heart', points: 80 },
+            { id: 'streak_3', title: 'Consistent', desc: 'Reach a 3-day streak', icon: 'fa-fire', points: 60 },
+            { id: 'streak_7', title: 'Devoted', desc: 'Reach a 7-day streak', icon: 'fa-fire-flame-curved', points: 120 },
+            { id: 'high_scorer', title: 'High Scorer', desc: 'Score over 120 points in one quiz', icon: 'fa-tachometer-alt', points: 90 },
+            { id: 'ten_quizzes', title: 'Dedicated Learner', desc: 'Complete 10 quizzes total', icon: 'fa-graduation-cap', points: 150 }
+        ];
+        
+        function renderAchievements() {
+            const container = document.getElementById('achievements-grid');
+            container.innerHTML = '';
+            
+            let unlocked = JSON.parse(localStorage.getItem('unlockedAchievements') || '[]');
+            let totalPoints = parseInt(localStorage.getItem('totalPoints') || '0');
+            let quizCount = parseInt(localStorage.getItem('quizCount') || '0');
+            let streak = parseInt(localStorage.getItem('streak') || '0');
+            let worshipCount = parseInt(localStorage.getItem('worshipCount') || '0');
+            let believeCount = parseInt(localStorage.getItem('believeCount') || '0');
+            
+            achievementsList.forEach(ach => {
+                const isUnlocked = unlocked.includes(ach.id);
+                let progress = '';
+                if (ach.id === 'streak_3') progress = `${Math.min(streak, 3)}/3`;
+                else if (ach.id === 'streak_7') progress = `${Math.min(streak, 7)}/7`;
+                else if (ach.id === 'ten_quizzes') progress = `${Math.min(quizCount, 10)}/10`;
+                else if (ach.id === 'worship_master') progress = `${Math.min(worshipCount, 3)}/3`;
+                else if (ach.id === 'believe_master') progress = `${Math.min(believeCount, 3)}/3`;
+                
+                const div = document.createElement('div');
+                div.className = `game-card p-6 rounded-3xl border ${isUnlocked ? 'border-emerald-600 bg-emerald-950/30' : 'border-zinc-700 bg-zinc-900'} flex flex-col`;
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <i class="fa-solid ${ach.icon} text-4xl ${isUnlocked ? 'text-emerald-400' : 'text-zinc-600'}"></i>
+                        ${isUnlocked ? '<i class="fa-solid fa-check-circle text-emerald-400 text-xl"></i>' : ''}
+                    </div>
+                    <div class="mt-auto">
+                        <div class="font-semibold text-xl mt-8 tracking-tight">${ach.title}</div>
+                        <div class="text-xs text-zinc-400 mt-1">${ach.desc}</div>
+                        ${progress ? `<div class="mt-3 text-[10px] font-mono text-emerald-400">${progress}</div>` : ''}
+                        <div class="text-emerald-300 text-xs mt-4">${ach.points} pts</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function checkAndUnlockAchievements(score, percentage, totalQ) {
+            let unlocked = JSON.parse(localStorage.getItem('unlockedAchievements') || '[]');
+            let newUnlocks = [];
+            
+            let quizCount = parseInt(localStorage.getItem('quizCount') || '0') + 1;
+            localStorage.setItem('quizCount', quizCount);
+            
+            if (quizCount === 1 && !unlocked.includes('first_quiz')) newUnlocks.push('first_quiz');
+            if (percentage >= 90 && !unlocked.includes('perfect_90')) newUnlocks.push('perfect_90');
+            if (score >= 120 && !unlocked.includes('high_scorer')) newUnlocks.push('high_scorer');
+            
+            let streak = parseInt(localStorage.getItem('streak') || '0');
+            if (streak >= 3 && !unlocked.includes('streak_3')) newUnlocks.push('streak_3');
+            if (streak >= 7 && !unlocked.includes('streak_7')) newUnlocks.push('streak_7');
+            
+            if (quizCount >= 10 && !unlocked.includes('ten_quizzes')) newUnlocks.push('ten_quizzes');
+            
+            if (currentQuiz.mode === 'worship') {
+                let wCount = parseInt(localStorage.getItem('worshipCount') || '0') + 1;
+                localStorage.setItem('worshipCount', wCount);
+                if (wCount >= 3 && !unlocked.includes('worship_master')) newUnlocks.push('worship_master');
+            }
+            if (currentQuiz.mode === 'believe') {
+                let bCount = parseInt(localStorage.getItem('believeCount') || '0') + 1;
+                localStorage.setItem('believeCount', bCount);
+                if (bCount >= 3 && !unlocked.includes('believe_master')) newUnlocks.push('believe_master');
+            }
+            
+            if (newUnlocks.length > 0) {
+                unlocked = [...unlocked, ...newUnlocks];
+                localStorage.setItem('unlockedAchievements', JSON.stringify(unlocked));
+                
+                setTimeout(() => {
+                    const toast = document.createElement('div');
+                    toast.className = `fixed bottom-8 right-8 bg-emerald-900 border border-emerald-700 px-6 py-4 rounded-3xl shadow-xl max-w-xs`;
+                    toast.innerHTML = `<div class="font-semibold mb-1 flex items-center gap-x-2"><i class="fa-solid fa-medal"></i> New Achievement Unlocked!</div><div class="text-sm">${newUnlocks.map(id => achievementsList.find(a => a.id === id).title).join(', ')}</div>`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 4200);
+                }, 1200);
+            }
+        }
+        
+        function launchConfetti() {
+            const colors = ['#f59e0b', '#10b981', '#fcd34d'];
+            for (let i = 0; i < 55; i++) {
+                setTimeout(() => {
+                    const conf = document.createElement('div');
+                    conf.style.position = 'fixed';
+                    conf.style.zIndex = '9999';
+                    conf.style.left = Math.random() * window.innerWidth + 'px';
+                    conf.style.top = '-20px';
+                    conf.style.width = '8px';
+                    conf.style.height = '8px';
+                    conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    conf.style.opacity = Math.random() + 0.5;
+                    document.body.appendChild(conf);
+                    
+                    const duration = Math.random() * 3500 + 2200;
+                    conf.animate([
+                        { transform: `translateY(0) rotate(0deg)`, opacity: conf.style.opacity },
+                        { transform: `translateY(${window.innerHeight + 120}px) rotate(${Math.random() * 700 - 150}deg)`, opacity: 0 }
+                    ], { duration: duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => conf.remove();
+                }, i * 1.8);
+            }
+        }
+        
+        // Initialize
+        function initializeApp() {
+            initTailwind();
+            
+            const totalPoints = localStorage.getItem('totalPoints') || '0';
+            document.getElementById('total-points').innerHTML = totalPoints;
+            
+            const streak = localStorage.getItem('streak') || '0';
+            document.getElementById('streak-count').innerHTML = streak;
+            
+            document.getElementById('nav-learn').classList.add('nav-active');
+            document.getElementById('section-learn').classList.remove('hidden');
+            
+            // Keyboard shortcut
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '?') { e.preventDefault(); showStreakModal(); }
+            });
+            
+            // Demo data
+            if (!localStorage.getItem('leaderboard')) {
+                localStorage.setItem('leaderboard', JSON.stringify([
+                    { name: "Aisha Al-Faruqi", score: 138, date: "2026-07-10", mode: "mixed" },
+                    { name: "Yusuf Rahman", score: 127, date: "2026-07-12", mode: "believe" },
+                    { name: "Fatima Noor", score: 119, date: "2026-07-11", mode: "worship" }
+                ]));
+            }
+            
+            updateThemeIcon();
+        }
+        
+        window.onload = initializeApp;
+    </script>
+</body>
+</html>
